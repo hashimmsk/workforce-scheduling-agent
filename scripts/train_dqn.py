@@ -7,13 +7,14 @@ observation (the "eligible" block), so the network can learn to avoid it.
 
     python scripts/train_dqn.py --timesteps 1000000 --seed 0
     python scripts/train_dqn.py --timesteps 20000 --seed 0 --eval-weeks 10   # smoke test
+
+The hyper-parameters are ``wsa.training.DQN_DEFAULTS``; ``make_dqn(env, **overrides)``
+changes any of them. ``notebooks/train_dqn_colab.ipynb`` is the same run on Colab.
 """
 import argparse
 import pathlib
 
-from stable_baselines3 import DQN
-
-from common import eval_against_benchmarks, set_global_seeds, training_env
+from common import eval_against_benchmarks, make_dqn, set_global_seeds, training_env
 
 
 def main():
@@ -27,23 +28,8 @@ def main():
 
     set_global_seeds(args.seed)
     env = training_env(args.seed)
-    model = DQN(
-        "MlpPolicy", env,
-        learning_rate=1e-4,
-        buffer_size=200_000,
-        batch_size=128,
-        learning_starts=5_000,
-        gamma=1.0,                              # finite week, undiscounted cost
-        exploration_initial_eps=1.0,
-        exploration_final_eps=0.05,
-        exploration_fraction=0.5,
-        target_update_interval=2_000,
-        train_freq=4,
-        policy_kwargs=dict(net_arch=[128, 128]),
-        seed=args.seed,
-        verbose=1,
-        tensorboard_log="runs/dqn" if args.tensorboard else None,
-    )
+    model = make_dqn(env, seed=args.seed, verbose=1,
+                     tensorboard_log="runs/dqn" if args.tensorboard else None)
     model.learn(total_timesteps=args.timesteps, progress_bar=False)
 
     out = pathlib.Path(args.out)

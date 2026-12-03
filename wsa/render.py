@@ -180,9 +180,14 @@ def plot_observation_layout(env, path=None):
     return _save(fig, path)
 
 
-def plot_training_curve(timesteps, values, path=None, label="validation cost", title="Learning curve"):
+def plot_training_curve(timesteps, values, path=None, label="validation cost", title="Learning curve",
+                        reference=None):
+    """``reference`` is an optional ``{name: cost}`` dict drawn as dashed horizontal lines
+    (e.g. the greedy and manager-rule benchmarks on the same weeks)."""
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.plot(timesteps, values, color=TEAL, lw=2, label=label)
+    ax.plot(timesteps, values, color=TEAL, lw=2, marker="o", ms=3, label=label)
+    for (name, cost), color in zip((reference or {}).items(), [ORANGE, NAVY, RED, GREY]):
+        ax.axhline(cost, color=color, ls="--", lw=1.2, label=f"{name.replace('_', ' ')} (${cost:,.0f})")
     ax.set_xlabel("environment steps")
     ax.set_ylabel("mean weekly cost on validation weeks ($)")
     ax.set_title(title)
